@@ -10,7 +10,7 @@
   language: script
   pass_filenames: true
   types: [java]
-  verbose: true
+  minimum_pre_commit_version: "2.9.0"
 
 - id: checkstyle-google
   name: Checkstyle Google
@@ -22,7 +22,7 @@
   language: script
   pass_filenames: true
   types: [java]
-  verbose: true
+  minimum_pre_commit_version: "2.9.0"
 
 - id: checkstyle-sun
   name: Checkstyle Sun
@@ -34,4 +34,4 @@
   language: script
   pass_filenames: true
   types: [java]
-  verbose: true
+  minimum_pre_commit_version: "2.9.0"
