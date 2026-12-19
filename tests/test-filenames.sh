@@ -12,9 +12,9 @@ prepare_stub() {
   stub_dir=$(mktemp -d)
   mkdir -p "${stub_dir}/bin"
   mkdir -p "${stub_dir}/.fabasoad/pre-commit-checkstyle/bin"
-  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/bin/checkstyle.jar"
-  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks.xml"
-  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/sun_checks.xml"
+  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/bin/checkstyle-10.21.2.jar"
+  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks-10.21.2.xml"
+  touch "${stub_dir}/.fabasoad/pre-commit-checkstyle/sun_checks-10.21.2.xml"
   printf '%s\n' '#!/usr/bin/env sh' \
     'for arg in "$@"; do' \
     '  if [ "${arg}" = "--version" ]; then' \
@@ -51,10 +51,11 @@ assert_arguments() {
 test_filenames_are_passed() {
   prepare_stub
   arguments_line=$(run_hook "checkstyle-google" \
+    "--hook-args=--checkstyle-version=10.21.2" \
     "src/main/java/com/example/Foo.java" \
     "src/main/java/com/example/Bar.java")
   arguments_actual=$(echo "${arguments_line}" | sed 's/.*Checkstyle arguments: //')
-  arguments_expected="src/main/java/com/example/Foo.java src/main/java/com/example/Bar.java --exclude=.fabasoad -c ${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks.xml"
+  arguments_expected="src/main/java/com/example/Foo.java src/main/java/com/example/Bar.java --exclude=.fabasoad -c ${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks-10.21.2.xml"
   assert_arguments "test_filenames_are_passed: $*" "${arguments_actual}" "${arguments_expected}"
   rm -rf "${stub_dir}"
 }
@@ -62,6 +63,7 @@ test_filenames_are_passed() {
 test_filenames_with_checkstyle_args() {
   prepare_stub
   arguments_line=$(run_hook "checkstyle" \
+    "--hook-args=--checkstyle-version=10.21.2" \
     "--checkstyle-args=-c config.xml" \
     "src/main/java/com/example/Foo.java")
   arguments_actual=$(echo "${arguments_line}" | sed 's/.*Checkstyle arguments: //')
@@ -72,9 +74,9 @@ test_filenames_with_checkstyle_args() {
 
 test_no_filenames_scans_current_directory() {
   prepare_stub
-  arguments_line=$(run_hook "checkstyle-google")
+  arguments_line=$(run_hook "checkstyle-google" "--hook-args=--checkstyle-version=10.21.2")
   arguments_actual=$(echo "${arguments_line}" | sed 's/.*Checkstyle arguments: //')
-  arguments_expected=". --exclude=.fabasoad -c ${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks.xml"
+  arguments_expected=". --exclude=.fabasoad -c ${stub_dir}/.fabasoad/pre-commit-checkstyle/google_checks-10.21.2.xml"
   assert_arguments "test_no_filenames_scans_current_directory: $*" "${arguments_actual}" "${arguments_expected}"
   rm -rf "${stub_dir}"
 }

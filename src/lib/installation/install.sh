@@ -34,14 +34,16 @@ _download_checkstyle_config_path() {
 install_checkstyle_config_path() {
   version="${1}"
   config_type="${2}"
-  config_filename="${config_type}_checks.xml"
+  if [ "${version}" = "latest" ]; then
+    version="$(_fetch_latest_version)"
+  fi
+  # Cache file name is keyed by version, so that a config cached for one
+  # checkstyle version is never reused for another version
+  config_filename="${config_type}_checks-${version}.xml"
   checkstyle_config_path="${CONFIG_CACHE_APP_DIR}/${config_filename}"
   if [ -f "${checkstyle_config_path}" ]; then
     fabasoad_log "debug" "Config is found at ${checkstyle_config_path}. Installation skipped"
   else
-    if [ "${version}" = "latest" ]; then
-      version="$(_fetch_latest_version)"
-    fi
     fabasoad_log "debug" "Config is not found. Downloading ${config_filename}..."
     _download_checkstyle_config_path "${version}" "${config_type}" "${checkstyle_config_path}"
     fabasoad_log "debug" "Downloading ${config_filename} completed"
@@ -65,14 +67,16 @@ install_checkstyle() {
     fabasoad_log "error" "${err_msg}"
     exit 1
   fi
-  checkstyle_path="${CONFIG_CACHE_APP_BIN_DIR}/checkstyle.jar"
+  if [ "${version}" = "latest" ]; then
+    version="$(_fetch_latest_version)"
+  fi
+  # Cache file name is keyed by version, so that a jar cached for one
+  # checkstyle version is never reused when another version is requested
+  checkstyle_path="${CONFIG_CACHE_APP_BIN_DIR}/checkstyle-${version}.jar"
   mkdir -p "${CONFIG_CACHE_APP_BIN_DIR}"
   if [ -f "${checkstyle_path}" ]; then
     fabasoad_log "debug" "Checkstyle is found at ${checkstyle_path}. Installation skipped"
   else
-    if [ "${version}" = "latest" ]; then
-      version="$(_fetch_latest_version)"
-    fi
     fabasoad_log "debug" "Checkstyle is not found. Downloading checkstyle ${version}..."
     _download_checkstyle "${version}" "${checkstyle_path}"
     fabasoad_log "debug" "Downloading checkstyle completed"
